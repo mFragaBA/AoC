@@ -12,44 +12,38 @@ FILENAME = "input.txt"
 with open(FILENAME) as infile:
     grid = [l.strip("\n") for l in infile.readlines()]
 
-def dist(p1, p2):
-    return (p2[0] - p1[0])**2 + (p2[1] - p1[1])**2
-
-trees = []
+trees = set()
 for i in range(len(grid)):
     for j in range(len(grid[i])):
         if grid[i][j] == '#':
-            trees.append((i, j))
+            trees.add((i, j))
 
-edges_by_length = {}
-for i in range(len(trees)):
-    for j in range(len(trees)):
-        if i == j:
-            continue
-
-        d = dist(trees[i], trees[j])
-        e = (trees[i], trees[j])
-        if d not in edges_by_length:
-            edges_by_length[d] = set()
-
-        edges_by_length[d].add(e)
+edges = set()
+for t in trees:
+    for t2 in trees:
+        if t != t2:
+            edges.add((t, t2))
 
 
-print(len(edges_by_length))
+print(len(edges))
 num_squares = 0
-for d in sorted(edges_by_length.keys()):
-    print(f"edges of length {d}, {len(edges_by_length[d])}")
-    for e in edges_by_length[d]:
-        # Assuming e1 = (p0, p1), we can calculate p2 and p3 by rotating 90 degs, remember that rotation is an isomery
-        dx = e[1][0] - e[0][0]
-        dy = e[1][1] - e[0][1]
+for e in edges:
+    # Assuming e1 = (p0, p1), with p0 the top left edge
+    p0 = e[0]
+    p1 = e[1]
 
-        p2 = (e[1][0] - dy, e[1][1] - dx)
-        p3 = (p2[0] - dx, p2[1] - dy)
+    dx = p1[0] - p0[0]
+    dy = p1[1] - p0[1]
 
-        if (e[1], p2) in edges_by_length[d] and (p2, p3) in edges_by_length[d] and (p3, e[0]) in edges_by_length[d]:
-            num_squares += 1
+    if dx <= 0 or dy < 0:
+        continue
+
+    p2 = (p1[0] - dy, p1[1] + dx)
+    p3 = (p0[0] - dy, p0[1] + dx)
+
+    if p2 in trees and p3 in trees:
+        num_squares += 1
 
 # Each directed edge can belong up to 1 square, but each edge on the square counts as 1
-print(num_squares // 4)
+print(num_squares)
 
