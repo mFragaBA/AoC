@@ -1,4 +1,5 @@
 import requests
+import html
 import sys
 import pathlib
 import re
@@ -11,7 +12,7 @@ def scrape_code_blocks(url) -> list[str]:
         print(f"Error fetching: {url}")
         exit(0)
 
-    return [x.strip('\n') for x in re.findall(r"<pre><code>(.*)</code></pre>", res.text, flags=re.DOTALL)]
+    return [html.unescape(x.strip('\n')) for x in re.findall(r"<pre><code>(.*?)</code></pre>", res.text, flags=re.DOTALL)]
 
 args = sys.argv
 
@@ -27,9 +28,8 @@ if not output_dir.is_dir():
     print(f"{output_dir} is not a dir")
     exit(0)
 
-sample_id = 0
-for input in scrape_code_blocks(URL.format(year, day)):
-    filename = pathlib.Path(args[3] + f"/sample_{sample_id}.txt")
+for id, input in enumerate(scrape_code_blocks(URL.format(year, day))):
+    filename = pathlib.Path(args[3] + f"/sample_{id}.txt")
     with open(filename, "w") as ofile:
         ofile.write(input)
 
